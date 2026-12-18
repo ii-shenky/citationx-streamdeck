@@ -203,7 +203,7 @@ if ($changed) {
 Write-Host ''
 Write-Host 'INSTALLATION CHECKLIST COMPLETE' -ForegroundColor Green
 if (Test-Path -LiteralPath $backup) { Item 'Replaced files' "MOVED TO $backup" }
-Item 'MobiFlight WASM module (Community folder)' 'REQUIRED - CHECK'
+Item 'MobiFlight WASM module' 'REQUIRED - INSTALLED BY PILOTSDECK INSTALLER'
 Item 'FSUIPC7, free version' 'OPTIONAL - PAUSE key only'
 $exe = Join-Path $env:ProgramFiles 'Elgato\StreamDeck\StreamDeck.exe'
 if ((Test-Path -LiteralPath $exe) -and ((Read-Host 'Start Stream Deck now? [Y/n]') -notmatch '^[nN]')) { Start-Process $exe }

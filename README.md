@@ -14,7 +14,7 @@ anti-ice, lights, ground equipment, and checklists that turn green from actual a
 | MSFS 2024 + FlightFX Cessna Citation X V2 | REQUIRED |
 | Stream Deck + XL and/or Stream Deck + | REQUIRED (at least one) |
 | [PilotsDeck](https://github.com/Fragtality/PilotsDeck/releases) 0.9.8.0 or later | REQUIRED |
-| [MobiFlight WASM module](https://github.com/MobiFlight/MobiFlight-WASM-Module/releases) in the Community folder | REQUIRED — L-variable access |
+| [MobiFlight WASM module](https://github.com/MobiFlight/MobiFlight-WASM-Module/releases) | REQUIRED — installed by the PilotsDeck installer; manual install into the Community folder only if missing |
 | [FSUIPC7](https://www.fsuipc.com/), free (unregistered) version | OPTIONAL — PAUSE key only. May be inoperative for all other functions |
 
 ## Section 2 — Installation (Normal Procedures)

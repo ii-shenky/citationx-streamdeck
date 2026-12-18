@@ -15,7 +15,7 @@ PROFILES = [  # (source folder, name shown in Stream Deck, file name - the devic
     ('ProfileXL', 'Citation X XL', 'Citation X XL (Stream Deck + XL).streamDeckProfile'),
 ]
 NOTES = ("FONTS: RUN 'Install Fonts.cmd' in the folder this package put on your desktop, then RESTART Stream Deck. "
-         "MOBIFLIGHT WASM MODULE (Community folder): REQUIRED. FSUIPC7, free version: OPTIONAL, PAUSE key only. "
+         "MOBIFLIGHT WASM MODULE: REQUIRED, installed by the PilotsDeck installer. FSUIPC7, free version: OPTIONAL, PAUSE key only. "
          "PROFILE MAPPING: aircraft string msfsffx-c750 -> Citation X XL / Citation X +.")
 
 
