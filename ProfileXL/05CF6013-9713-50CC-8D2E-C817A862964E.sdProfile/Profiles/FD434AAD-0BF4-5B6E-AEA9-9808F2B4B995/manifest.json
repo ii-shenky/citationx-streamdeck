@@ -5830,7 +5830,7 @@
                 "DIAL_UP": {},
                 "KEY_DOWN": {
                   "0": {
-                    "Address": "0 (>L:electrical_switch_battery_1) 0 (>L:electrical_switch_battery_2) 0 (>L:electrical_switch_apu) 0 (>L:switch_lights_recognition_anticollision)",
+                    "Address": "0 (>L:electrical_switch_battery_1) 0 (>L:electrical_switch_battery_2) 0 (>L:electrical_switch_apu) (L:switch_lights_recognition_anticollision) 2 == if{ 1 (>L:switch_lights_recognition_anticollision) }",
                     "AnyCondition": false,
                     "CommandDelay": 25,
                     "CommandType": 9,
@@ -10684,7 +10684,7 @@
                 "DIAL_UP": {},
                 "KEY_DOWN": {
                   "0": {
-                    "Address": "(L:ATS_IS_ON, Bool) ! if{ (>K:AUTO_THROTTLE_ARM) } (L:switch_seatBelt) 2 == if{ 1 (>L:switch_seatBelt) } (L:knob_irs_l) 2 != if{ 2 (>L:knob_irs_l) } (L:knob_irs_r) 2 != if{ 2 (>L:knob_irs_r) }",
+                    "Address": "(L:ATS_IS_ON, Bool) (A:AUTOPILOT THROTTLE ARM, Bool) or ! if{ (>K:AUTO_THROTTLE_ARM) } (L:switch_seatBelt) 2 == if{ 1 (>L:switch_seatBelt) } (L:knob_irs_l) 2 != if{ 2 (>L:knob_irs_l) } (L:knob_irs_r) 2 != if{ 2 (>L:knob_irs_r) }",
                     "AnyCondition": false,
                     "CommandDelay": 25,
                     "CommandType": 9,

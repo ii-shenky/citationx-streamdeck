@@ -15,13 +15,17 @@ if (-not (Test-Path $reg)) { New-Item -Path $reg -Force | Out-Null }
 foreach ($file in $fonts.Keys) {
   $name = $fonts[$file]
   $w = $name.Replace(' (TrueType)', '').ToUpper(); $dots = '.' * [Math]::Max(3, 40 - $w.Length)
-  if (Test-Path (Join-Path $env:WINDIR "Fonts\$file")) { Write-Host "  $w $dots INSTALLED (all users)"; continue }
+  if (Test-Path -LiteralPath (Join-Path $env:WINDIR "Fonts\$file")) { Write-Host "  $w $dots INSTALLED (all users)"; continue }
   $target = Join-Path $dst $file
   $from = Join-Path $src $file
-  if ((Test-Path $target) -and ((Get-FileHash $target).Hash -eq (Get-FileHash $from).Hash)) { $state = 'INSTALLED (already)' }
+  if (-not (Test-Path -LiteralPath $from)) { Write-Host "  $w $dots MISSING - extract the whole folder" -ForegroundColor Red; continue }
+  if ((Test-Path -LiteralPath $target) -and ((Get-FileHash -LiteralPath $target).Hash -eq (Get-FileHash -LiteralPath $from).Hash)) { $state = 'INSTALLED (already)' }
   else {
-    try { Copy-Item $from $target -Force; $state = 'INSTALLED' }
-    catch { Write-Host "  $w $dots IN USE - existing copy kept" -ForegroundColor Yellow; continue }   # a loaded font is locked
+    try { Copy-Item -LiteralPath $from -Destination $target -Force; $state = 'INSTALLED' }
+    catch {   # a loaded font is locked
+      $why = if ($_.Exception -is [System.IO.IOException]) { 'IN USE' } else { $_.Exception.Message }
+      Write-Host "  $w $dots $why - existing copy kept" -ForegroundColor Yellow; continue
+    }
   }
   New-ItemProperty -Path $reg -Name $name -Value $target -PropertyType String -Force | Out-Null
   Write-Host "  $w $dots $state"

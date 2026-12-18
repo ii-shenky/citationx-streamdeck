@@ -296,7 +296,7 @@ local CV = {
   PITL = "L:switch_pitot_static_lh", PITR = "L:switch_pitot_static_rh",
   WSL = "L:switch_windshield_lh", WSR = "L:switch_windshield_rh",
   IGNL = "L:switch_ignition_l", IGNR = "L:switch_ignition_r",
-  FD = "(A:AUTOPILOT FLIGHT DIRECTOR ACTIVE, Bool)", ATS = "L:ATS_IS_ON", TA = "L:SD_CITX_TA",
+  FD = "(A:AUTOPILOT FLIGHT DIRECTOR ACTIVE, Bool)", ATS = "L:ATS_IS_ON", ATSARM = "(A:AUTOPILOT THROTTLE ARM, Bool)", TA = "L:SD_CITX_TA",
   SB = "L:switch_seatBelt", TAXI = "L:switch_landing_taxi",
   LDGL = "L:switch_landing_light_lh", LDGR = "L:switch_landing_light_rh",
   AC = "L:switch_lights_recognition_anticollision", NAVL = "L:switch_lights_nav",
@@ -356,7 +356,7 @@ local CL = {
           function() return both("WSL", "WSR", 0) end,                      -- WSHLD ON
           function() local l, rr = r("IGNL"), r("IGNR"); return (l == 0 or l == 2) and (rr == 0 or rr == 2) end, -- IGN NORM/ON
           function() return r("FD") == 1 end },                             -- FD ON
-  [3] = { function() return r("ATS") == 1 end,                              -- ATS ARM
+  [3] = { function() return r("ATS") == 1 or r("ATSARM") == 1 end,         -- ATS ARM: armed (sim AT arm) or engaged
           function() return r("TA") > 0 end,                                -- TA SET
           function() return r("SB") ~= 2 end,                               -- SEAT BELT
           function() return both("IRSL", "IRSR", 2) end },                  -- IRS NAV
@@ -383,7 +383,7 @@ local CL = {
   [11] = { function() return both("B1", "B2", 0) end,                       -- BATT ON
            function() return r("STBY") == STBY_ON end,                      -- STBY PWR ON
            function() return r("APUGEN") == 0 end,                          -- APU GEN ON
-           function() return r("AC") == 0 end },                            -- BEACON
+           function() return r("AC") ~= 2 end },                            -- BEACON: GND REC or ANTI-COL
   [12] = { function() return r("C1") == 1 and r("C2") == 1 end,             -- ENG RUN
            function() return both("IRSL", "IRSR", 2) end,                   -- IRS NAV
            function() return r("APUBLEED") == 2 end,                        -- APU BLEED OFF
@@ -396,7 +396,7 @@ local CL = {
            function() return r("TAXI") == 1 end,                            -- TAXI OFF
            function() return ClBaroOk(true) end,                           -- BARO (TA)
            function() return r("ALT") >= 10000 or r("IAS") <= 255 end },    -- 250 KT below FL100
-  [15] = { function() return r("AC") == 0 end,                              -- ENG START: BEACON
+  [15] = { function() return r("AC") ~= 2 end,                              -- ENG START: BEACON (GND REC or ANTI-COL)
            function() return r("BSTL") ~= 1 and r("BSTR") ~= 1 end,         -- BOOST ON/NORM (1 = OFF)
            function() return r("IGNL") ~= 1 and r("IGNR") ~= 1 end,         -- IGN ON/NORM (1 = OFF)
            function() return r("APUBLEED") ~= 2 end,                        -- APU BLEED ON/MAX (2 = OFF)

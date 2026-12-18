@@ -26,20 +26,28 @@ function Item($what, $state, $color = 'Gray') {   # checklist line: WHAT .......
   $w = $what.ToUpper(); Write-Host ('  ' + $w + ' ' + ('.' * [Math]::Max(3, 44 - $w.Length)) + ' ' + $state) -ForegroundColor $color
 }
 function Backup($path) {
-  if (-not (Test-Path $path)) { return }
+  if (-not (Test-Path -LiteralPath $path)) { return }
   $rel = $path.Substring($sd.Length).TrimStart('\')
   $dst = Join-Path $backup $rel
   New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
-  Move-Item $path $dst -Force
+  Move-Item -LiteralPath $path -Destination $dst -Force
 }
 function Fail($t) { Write-Host ''; Write-Host $t -ForegroundColor Red; exit 1 }
+function ReadJson($path) { Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json }   # PS 5.1 reads ANSI otherwise
+function Choose($what, $items) {   # one item, or the user picks one by number
+  if (@($items).Count -le 1) { return @($items)[0] }
+  Write-Host ''
+  for ($i = 0; $i -lt @($items).Count; $i++) { Write-Host ("  {0}. {1}" -f ($i + 1), @($items)[$i].name) }
+  do { $n = Read-Host "  $what - number" } until ($n -match '^\d+$' -and [int]$n -ge 1 -and [int]$n -le @($items).Count)
+  return @($items)[[int]$n - 1]
+}
 
 Write-Host 'FLIGHTFX CITATION X - STREAM DECK PROFILES - INSTALLATION CHECKLIST' -ForegroundColor White
 
 # --- PilotsDeck and Stream Deck ---------------------------------------------------------------
-if (-not (Test-Path $plugin)) { Fail "PilotsDeck is not installed ($plugin). Install PilotsDeck 0.9.8.0 or newer first." }
+if (-not (Test-Path -LiteralPath $plugin)) { Fail "PilotsDeck is not installed ($plugin). Install PilotsDeck 0.9.8.0 or newer first." }
 try {
-  $ver = [version]((Get-Content (Join-Path $plugin 'version.json') -Raw | ConvertFrom-Json).Version)
+  $ver = [version]((ReadJson (Join-Path $plugin 'version.json')).Version)
   if ($ver -lt [version]'0.9.8.0') { Item 'PilotsDeck' "$ver - 0.9.8.0 OR LATER REQUIRED FOR + XL" Yellow } else { Item 'PilotsDeck' "$ver - CHECKED" }
 } catch { }
 while (Get-Process StreamDeck -ErrorAction SilentlyContinue) {
@@ -53,7 +61,7 @@ Item 'Stream Deck' 'QUIT - CHECKED'
 # --- which decks -------------------------------------------------------------------------------
 $decks = @()
 $devInfo = Join-Path $plugin 'Profiles\DeviceInfo.json'
-if (Test-Path $devInfo) { $decks = @(Get-Content $devInfo -Raw | ConvertFrom-Json | ForEach-Object { $_ }) }   # PS 5 passes a JSON array as one object
+if (Test-Path -LiteralPath $devInfo) { $decks = @(ReadJson $devInfo | ForEach-Object { $_ }) }   # PS 5 passes a JSON array as one object
 $todo = @($profiles | Where-Object { $t = $_.Type; @($decks | Where-Object { $_.type -eq $t }).Count -gt 0 })
 if ($todo.Count -eq 0) {
   Item 'Stream Deck + / + XL' 'NOT KNOWN TO PILOTSDECK YET - all profiles offered' Yellow
@@ -77,14 +85,18 @@ $fonts = [ordered]@{
 New-Item -ItemType Directory -Force -Path $fontDir | Out-Null
 if (-not (Test-Path $fontReg)) { New-Item -Path $fontReg -Force | Out-Null }
 foreach ($f in $fonts.Keys) {
-  if (Test-Path (Join-Path $env:WINDIR "Fonts\$f")) { Item ($fonts[$f].Replace(' (TrueType)', '')) 'INSTALLED (all users)'; continue }
+  if (Test-Path -LiteralPath (Join-Path $env:WINDIR "Fonts\$f")) { Item ($fonts[$f].Replace(' (TrueType)', '')) 'INSTALLED (all users)'; continue }
   $target = Join-Path $fontDir $f
   $src = Join-Path $here "Fonts\$f"
   $label = $fonts[$f].Replace(' (TrueType)', '')
-  if ((Test-Path $target) -and ((Get-FileHash $target).Hash -eq (Get-FileHash $src).Hash)) { $state = 'INSTALLED (already)' }
+  if (-not (Test-Path -LiteralPath $src)) { Item $label 'MISSING IN PACKAGE - extract the whole zip' Red; continue }
+  if ((Test-Path -LiteralPath $target) -and ((Get-FileHash -LiteralPath $target).Hash -eq (Get-FileHash -LiteralPath $src).Hash)) { $state = 'INSTALLED (already)' }
   else {
-    try { Copy-Item $src $target -Force; $state = 'INSTALLED' }
-    catch { Item $label 'IN USE - existing copy kept' Yellow; continue }   # a loaded font file is locked by Windows
+    try { Copy-Item -LiteralPath $src -Destination $target -Force; $state = 'INSTALLED' }
+    catch {   # a loaded font file is locked by Windows
+      $why = if ($_.Exception -is [System.IO.IOException]) { 'IN USE' } else { $_.Exception.Message }
+      Item $label "$why - existing copy kept" Yellow; continue
+    }
   }
   New-ItemProperty -Path $fontReg -Name $fonts[$f] -Value $target -PropertyType String -Force | Out-Null
   Item $label $state
@@ -93,63 +105,105 @@ foreach ($f in $fonts.Keys) {
 # --- artwork and script ---------------------------------------------------------------------------
 Step 'Artwork and script'
 New-Item -ItemType Directory -Force -Path (Join-Path $plugin 'Images\C750'), (Join-Path $plugin 'Scripts') | Out-Null
-Copy-Item (Join-Path $here 'PilotsDeck\Images\C750\*') (Join-Path $plugin 'Images\C750') -Force
-$lua = Join-Path $plugin 'Scripts\citx.lua'
-$new = Join-Path $here 'PilotsDeck\Scripts\citx.lua'
-if ((Test-Path $lua) -and ((Get-FileHash $lua).Hash -ne (Get-FileHash $new).Hash)) { Backup $lua }
-Copy-Item $new $lua -Force
-Item "Artwork Images\C750 ($(@(Get-ChildItem (Join-Path $here 'PilotsDeck\Images\C750')).Count) files)" 'INSTALLED'
+function Place($from, $to) {   # a file that differs from ours is kept in the backup before it is replaced
+  if ((Test-Path -LiteralPath $to) -and ((Get-FileHash -LiteralPath $to).Hash -ne (Get-FileHash -LiteralPath $from).Hash)) { Backup $to }
+  Copy-Item -LiteralPath $from -Destination $to -Force
+}
+$art = @(Get-ChildItem -LiteralPath (Join-Path $here 'PilotsDeck\Images\C750') -File)
+foreach ($f in $art) { Place $f.FullName (Join-Path $plugin "Images\C750\$($f.Name)") }
+Place (Join-Path $here 'PilotsDeck\Scripts\citx.lua') (Join-Path $plugin 'Scripts\citx.lua')
+Item "Artwork Images\C750 ($($art.Count) files)" 'INSTALLED'
 Item 'Script citx.lua' 'INSTALLED'
 
 # --- profiles -------------------------------------------------------------------------------------
 Step 'Profiles'
 New-Item -ItemType Directory -Force -Path $profV3 | Out-Null
 $installed = @()
+$stage = Join-Path $sd ('_install_' + [guid]::NewGuid().ToString('N'))   # same drive as ProfilesV3: the swap is a rename
 foreach ($p in $todo) { foreach ($folder in $p.Folders) {
-  $src = Get-ChildItem (Join-Path $here "Profiles\$folder") -Directory -Filter '*.sdProfile' | Select-Object -First 1
+  $src = Get-ChildItem -LiteralPath (Join-Path $here "Profiles\$folder") -Directory -Filter '*.sdProfile' | Select-Object -First 1
+  if (-not $src) { Fail "Profiles\$folder is missing in the package - extract the whole zip." }
   $dst = Join-Path $profV3 $src.Name
-  # the serial of this kind of deck, taken from another profile Stream Deck already made for it
+  # the serial of this kind of deck, taken from the profiles Stream Deck already made for it; two decks of a kind: ask
+  $serials = @(Get-ChildItem -LiteralPath $profV3 -Directory -Filter '*.sdProfile' | ForEach-Object {
+      $m = Join-Path $_.FullName 'manifest.json'
+      if (Test-Path -LiteralPath $m) { try { $j = ReadJson $m; if ($j.Device.Model -eq $p.Model -and $j.Device.UUID) { $j.Device.UUID } } catch { } }
+    } | Sort-Object -Unique)
   $serial = ''
-  foreach ($m in Get-ChildItem $profV3 -Directory -Filter '*.sdProfile' | ForEach-Object { Join-Path $_.FullName 'manifest.json' } | Where-Object { Test-Path $_ }) {
-    try { $j = Get-Content $m -Raw | ConvertFrom-Json } catch { continue }
-    if ($j.Device.Model -eq $p.Model -and $j.Device.UUID) { $serial = $j.Device.UUID; break }
+  if ($serials.Count -eq 1) { $serial = $serials[0] }
+  elseif ($serials.Count -gt 1) {
+    $pick = Choose "$($p.DeckName) for $folder (serial)" @($serials | ForEach-Object { [pscustomobject]@{ name = $_ } })
+    $serial = $pick.name
   }
-  Backup $dst
-  Copy-Item $src.FullName $dst -Recurse -Force
-  $rootFile = Join-Path $dst 'manifest.json'
-  $root = Get-Content $rootFile -Raw | ConvertFrom-Json
+  # copy and check the new profile first, then swap it in; on failure the old one goes back
+  $tmp = Join-Path $stage $src.Name
+  New-Item -ItemType Directory -Force -Path $stage | Out-Null
+  Copy-Item -LiteralPath $src.FullName -Destination $tmp -Recurse -Force
+  $rootFile = Join-Path $tmp 'manifest.json'
+  $root = ReadJson $rootFile
   $root.Device.UUID = $serial
   [IO.File]::WriteAllText($rootFile, ($root | ConvertTo-Json -Depth 10 -Compress), $utf8)
+  $old = $null
+  if (Test-Path -LiteralPath $dst) { Backup $dst; $old = Join-Path $backup ($dst.Substring($sd.Length).TrimStart('\')) }
+  try { Move-Item -LiteralPath $tmp -Destination $dst }
+  catch {
+    if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }
+    if ($old) { Move-Item -LiteralPath $old -Destination $dst }
+    Fail "$($root.Name) could not be installed ($($_.Exception.Message)); the previous profile is restored."
+  }
   if ($p.Map) { $installed += @{ P = $p; Uuid = ($src.Name -replace '\.sdProfile$', '' -replace '-', '').ToUpper(); Name = $root.Name; Path = $root.PreconfiguredName } }
   if ($serial) { Item $root.Name "INSTALLED - $($p.DeckName)" }
   else { Item $root.Name 'INSTALLED - device not identified; if it does not show, import Profiles\*.streamDeckProfile' Yellow }
 } }
+if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 
 # --- automatic switching (PilotsDeck Profile Mapping) ---------------------------------------------
 Step 'Automatic switching (PilotsDeck profile mapping)'
 $mapFile = Join-Path $plugin 'Profiles\ProfileMappings.json'
 $maps = @()
-if (Test-Path $mapFile) { $maps = @(Get-Content $mapFile -Raw | ConvertFrom-Json | ForEach-Object { $_ }); Copy-Item $mapFile "$mapFile.bak" -Force }
+if (Test-Path -LiteralPath $mapFile) { $maps = @(ReadJson $mapFile | ForEach-Object { $_ }) }
+$changed = $false
 foreach ($i in $installed) {
-  $deck = @($decks | Where-Object { $_.type -eq $i.P.Type }) | Select-Object -First 1
+  $deck = Choose "$($i.P.DeckName) for $($i.Name) (automatic switching)" @($decks | Where-Object { $_.type -eq $i.P.Type })
   if (-not $deck) { Item $i.Name 'NOT MAPPED - map later: Profile Manager -> Profile Mapping' Yellow; continue }
-  $maps = @($maps | Where-Object { $_.ProfileUUID -ne $i.Uuid -and $_.ProfilePath -ne $i.Path })   # replaces earlier mappings of this profile
+  $id = $deck.id.ToUpper()
+  $mine = @($maps | Where-Object { $_.DeckId -eq $id -and ($_.ProfileUUID -eq $i.Uuid -or $_.ProfilePath -eq $i.Path) })
+  if ($mine.Count -gt 0) {   # update: the user's settings on the existing mapping stay (switch back, other aircraft strings)
+    $m = $mine[0]
+    if ($m.ProfileName -ne $i.Name -or $m.ProfileUUID -ne $i.Uuid -or $m.ProfilePath -ne $i.Path) {
+      $m.ProfileName = $i.Name; $m.ProfileUUID = $i.Uuid; $m.ProfilePath = $i.Path; $changed = $true
+    }
+    if (@($m.AircraftStrings) -notcontains $aircraft) { $m.AircraftStrings = @(@($m.AircraftStrings) + $aircraft); $changed = $true }
+    if ($mine.Count -gt 1) { $maps = @($maps | Where-Object { $mine[1..($mine.Count - 1)] -notcontains $_ }); $changed = $true }
+    Item "$($i.Name) mapping" "KEPT - $aircraft"
+    continue
+  }
   $maps += [pscustomobject][ordered]@{
-    DeckId = $deck.id.ToUpper(); DeckName = $deck.name; DeckType = $i.P.Type
+    DeckId = $id; DeckName = $deck.name; DeckType = $i.P.Type
     ProfileName = $i.Name; ProfileUUID = $i.Uuid; ProfilePath = $i.Path
     DefaultProfile = $false; DefaultSimulator = -1; AircraftProfile = $true
     AircraftStrings = @($aircraft); SwitchBackProfile = $false
   }
+  $changed = $true
   Item "$($i.Name) mapping" "SET - $aircraft"
 }
-New-Item -ItemType Directory -Force -Path (Split-Path $mapFile) | Out-Null
-[IO.File]::WriteAllText($mapFile, (ConvertTo-Json -InputObject @($maps) -Depth 10), $utf8)
+if ($changed) {
+  New-Item -ItemType Directory -Force -Path (Split-Path $mapFile) | Out-Null
+  if (Test-Path -LiteralPath $mapFile) {   # a copy of the old file goes to this run's backup
+    $bk = Join-Path $backup ($mapFile.Substring($sd.Length).TrimStart('\'))
+    New-Item -ItemType Directory -Force -Path (Split-Path $bk) | Out-Null
+    Copy-Item -LiteralPath $mapFile -Destination $bk -Force
+  }
+  $tmpMap = "$mapFile.new"   # written in full, then swapped in
+  [IO.File]::WriteAllText($tmpMap, (ConvertTo-Json -InputObject @($maps) -Depth 10), $utf8)
+  Move-Item -LiteralPath $tmpMap -Destination $mapFile -Force
+}
 
 # --- done -----------------------------------------------------------------------------------------
 Write-Host ''
 Write-Host 'INSTALLATION CHECKLIST COMPLETE' -ForegroundColor Green
-if (Test-Path $backup) { Item 'Replaced files' "MOVED TO $backup" }
+if (Test-Path -LiteralPath $backup) { Item 'Replaced files' "MOVED TO $backup" }
 Item 'MobiFlight WASM module (Community folder)' 'REQUIRED - CHECK'
 Item 'FSUIPC7, free version' 'OPTIONAL - PAUSE key only'
 $exe = Join-Path $env:ProgramFiles 'Elgato\StreamDeck\StreamDeck.exe'
-if ((Test-Path $exe) -and ((Read-Host 'Start Stream Deck now? [Y/n]') -notmatch '^[nN]')) { Start-Process $exe }
+if ((Test-Path -LiteralPath $exe) -and ((Read-Host 'Start Stream Deck now? [Y/n]') -notmatch '^[nN]')) { Start-Process $exe }

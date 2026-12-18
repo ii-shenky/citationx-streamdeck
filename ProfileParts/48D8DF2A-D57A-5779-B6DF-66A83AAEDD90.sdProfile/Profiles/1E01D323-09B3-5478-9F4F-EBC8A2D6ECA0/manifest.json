@@ -23,7 +23,7 @@
         "DIAL_UP": {},
         "KEY_DOWN": {
          "0": {
-          "Address": "(L:knob_irs_l) 1 < if{ 1 (>L:knob_irs_l) } els{ (L:knob_irs_l) 1 == if{ 2 (>L:knob_irs_l) } }",
+          "Address": "(A:SIM ON GROUND, Bool) if{ (L:knob_irs_l) 1 + 4 % (>L:knob_irs_l) } els{ (L:knob_irs_l) 2 < if{ (L:knob_irs_l) 1 + (>L:knob_irs_l) } }",
           "AnyCondition": false,
           "CommandDelay": 25,
           "CommandType": 9,
@@ -1423,7 +1423,7 @@
         "DIAL_UP": {},
         "KEY_DOWN": {
          "0": {
-          "Address": "(L:knob_irs_r) 1 < if{ 1 (>L:knob_irs_r) } els{ (L:knob_irs_r) 1 == if{ 2 (>L:knob_irs_r) } }",
+          "Address": "(A:SIM ON GROUND, Bool) if{ (L:knob_irs_r) 1 + 4 % (>L:knob_irs_r) } els{ (L:knob_irs_r) 2 < if{ (L:knob_irs_r) 1 + (>L:knob_irs_r) } }",
           "AnyCondition": false,
           "CommandDelay": 25,
           "CommandType": 9,

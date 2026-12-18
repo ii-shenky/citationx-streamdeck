@@ -27,7 +27,7 @@ CRUISE = {
     **POWER, **COMMON,
     # autopilot: AP, YD, FD, ATS on; NAV (FMS) and VNAV
     '(A:AUTOPILOT MASTER, Bool)': '1', '(A:AUTOPILOT YAW DAMPER, Bool)': '1', '(A:AUTOPILOT FLIGHT DIRECTOR ACTIVE, Bool)': '1',
-    'L:ATS_IS_ON': '1', '(A:AUTOPILOT NAV1 LOCK, Bool)': '1', 'L:VTX_VNAV_STATE': '1', '(A:GPS DRIVES NAV1, Bool)': '1',
+    'L:ATS_IS_ON': '1', '(A:AUTOPILOT THROTTLE ARM, Bool)': '0', '(A:AUTOPILOT NAV1 LOCK, Bool)': '1', 'L:VTX_VNAV_STATE': '1', '(A:GPS DRIVES NAV1, Bool)': '1',
     '(A:AUTOPILOT HEADING LOCK, Bool)': '0', '(A:AUTOPILOT ALTITUDE LOCK, Bool)': '1', '(A:AUTOPILOT FLIGHT LEVEL CHANGE, Bool)': '0',
     '(A:AUTOPILOT APPROACH HOLD, Bool)': '0', '(A:AUTOPILOT GLIDESLOPE ARM, Bool)': '0', '(A:AUTOPILOT GLIDESLOPE ACTIVE, Bool)': '0',
     '(A:AUTOPILOT BACKCOURSE HOLD, Bool)': '0', '(A:AUTOPILOT MAX BANK ID, Number)': '0',
@@ -97,7 +97,7 @@ START = {
     '(A:GENERAL ENG STARTER ACTIVE:1, Bool)': '0', '(A:GENERAL ENG STARTER ACTIVE:2, Bool)': '1',
     'L:ENG_CUTOFF_1': '1', 'L:ENG_CUTOFF_2': '1', 'L:electrical_switch_apu': '0',
     'lua:citx:ClDone(15)': '1', **{f'lua:citx:ClItem({i})': '1' for i in range(151, 157)}, 'lua:citx:ClItem(111)': '1',
-    'FADEC_MAX_N1_1': '92', 'FADEC_MAX_N1_2': '92', 'L:ATS_IS_ON': '0',
+    'FADEC_MAX_N1_1': '92', 'FADEC_MAX_N1_2': '92', 'L:ATS_IS_ON': '0', '(A:AUTOPILOT THROTTLE ARM, Bool)': '0',
     '(A:TURB ENG CORRECTED N1:1, Number)': '0.246', '(A:TURB ENG CORRECTED N1:2, Number)': '0.081', '(A:ENG COMBUSTION:1, Bool)': '1', '(A:ENG COMBUSTION:2, Bool)': '0', '(A:TURB ENG THROTTLE COMMANDED N1:1, percent)': '24', '(A:TURB ENG THROTTLE COMMANDED N1:2, percent)': '0',
     '(A:TURB ENG ITT:1, Number)': '785', '(A:TURB ENG ITT:2, Number)': '661', 'FADEC_ITT_RED_1': '1000', 'FADEC_ITT_RED_2': '1000', 'L:SD_NEVER': '0',
     'L:switch_aux_pump': '1', 'L:SWITCH_ANTI_SKID': '1', 'L:switch_pac_bleed': '1',

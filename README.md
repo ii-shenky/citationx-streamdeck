@@ -29,13 +29,15 @@ Install.cmd .................................. RUN
 STREAM DECK .................................. START
 CITATION X ................................... LOAD — deck switches automatically
 ```
-Anything replaced is moved to `%APPDATA%\Elgato\StreamDeck\_backup\<date>`.
+Anything replaced is moved to `%APPDATA%\Elgato\StreamDeck\_backup\<date>`. On update, existing profile mappings
+keep their own settings (switch back, further aircraft strings).
 
 **2.2 PilotsDeck Profile Manager — alternate.** Release asset `CitationX-StreamDeck-<version>.ppp`.
 ```
 PROFILE MANAGER .............................. OPEN (PilotsDeck tray icon)
 .ppp FILE .................................... DROP ON, INSTALL
 PROFILE LINKS ................................ CLICK for each device, CONFIRM in Stream Deck
+  Profiles for a deck you do not own ......... CLICK, then CANCEL in Stream Deck
 Install Fonts.cmd (desktop folder) ........... RUN
 STREAM DECK .................................. RESTART
 PROFILE MAPPING .............................. msfsffx-c750 → Citation X XL / Citation X +
@@ -105,7 +107,7 @@ The installer offers the library when it finds a Stream Deck +; the `.ppp` conta
 - **Cyan** — pilot-selected value. **Grey** — measured or computed value.
 - Checklist keys: **amber** — not complete · **green** — complete (read from the aircraft) · **grey** — no data
   (never shown as complete). Cyan **•** — item set by pressing the key; all others are check only.
-  Gear, flaps, engines and batteries are never moved by a checklist.
+  Gear, flaps and engines are never moved by a checklist; BEFORE START switches the batteries ON.
 - Rotary selectors (XFEED, APU, BRG, IRS) are drawn as the cockpit knob; the selected position is lit.
 - Paired switches (ENG AI, STAB, PITOT, WSHLD) annunciate **MIXED** when L and R differ; a press sets both sides alike.
 

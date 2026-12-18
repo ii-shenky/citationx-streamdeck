@@ -108,11 +108,17 @@ def k_cl(n, head, items, push):
     L = els('CHECK', '0,0'); h, it = L[0], L[1]
     dot = next(e for e in L if e.get('Text') == '•')
     f = ImageFont.truetype(str(FONTS / 'BarlowSemiCondensed-Bold.ttf'), round(15 * 4 / 3))
-    h = at(h, 72, 9, 12, head); h['Manipulators']['0']['Conditions']['0']['Address'] = f'lua:citx:ClDone({n})'
+    h = at(h, 72, 9, 12, head)
+    for m in h['Manipulators'].values():
+        for c in (m.get('Conditions') or {}).values():
+            if c['Address'].startswith('lua:citx:ClDone('): c['Address'] = f'lua:citx:ClDone({n})'
     out = [h]
     for i, (text, dotted) in enumerate(items, 1):
         y = 9 + 20 * i
-        e = at(it, 72, y, 15, text); e['Manipulators']['0']['Conditions']['0']['Address'] = f'lua:citx:ClItem({n * 10 + i})'
+        e = at(it, 72, y, 15, text)
+        for m in e['Manipulators'].values():                    # green and grey (no data) both follow this line's item
+            for c in (m.get('Conditions') or {}).values():
+                if c['Address'].startswith('lua:citx:ClItem('): c['Address'] = f'lua:citx:ClItem({n * 10 + i})'
         out.append(e)
         if dotted: out.append(at(dot, round(72 - f.getlength(text) / 2 - 7), y, 14))
     c = copy.deepcopy(src['CHECK']['Encoder']['0,0']['Settings']['settingsStore']['ActionCommands']['DIAL_DOWN']['0'])
@@ -121,8 +127,8 @@ def k_cl(n, head, items, push):
 def k_eng_start():
     return k_cl(15, 'ENG START', [('BEACON', True), ('BOOST L+R', True), ('IGN L+R', True), ('APU BLEED', True),
                                   ('BUS > 21 V', False), ('BLEED > 10 PSI', False)],
-                # push: beacon on; boost, ignition OFF -> NORM; APU bleed OFF -> ON (MAX and ON are left as they are)
-                '0 (>L:switch_lights_recognition_anticollision) '
+                # push: beacon OFF -> GND REC (ANTI-COL is for the runway); boost, ignition OFF -> NORM; APU bleed OFF -> ON
+                '(L:switch_lights_recognition_anticollision) 2 == if{ 1 (>L:switch_lights_recognition_anticollision) } '
                 '(L:switch_fuel_boost_lh) 1 == if{ 2 (>L:switch_fuel_boost_lh) } '
                 '(L:switch_fuel_boost_rh) 1 == if{ 2 (>L:switch_fuel_boost_rh) } '
                 '(L:switch_ignition_l) 1 == if{ 2 (>L:switch_ignition_l) } '
@@ -288,7 +294,8 @@ def ground(title, event, text='OPEN', state=None):
 def k_irs(side):
     """IRS L / R as the cockpit mode knob (OFF ALIGN NAV ATT, pictures c750_cdu_irs_*.png), the selected label lit -
     ALIGN amber, NAV green; READY (green, bottom) while aligning and L:VTX_IRS_x_ALIGN_READY = 1 (checked 24.11).
-    A press steps OFF -> ALIGN -> NAV and never back: no IRS lost by a slip in flight. Knob values: 0 OFF 1 ALIGN 2 NAV 3 ATT."""
+    On the ground a press steps round the knob: OFF -> ALIGN -> NAV -> ATT -> OFF (ATT and OFF for shutdown and tests).
+    In the air it only steps up to NAV and never past it: no IRS lost by a slip in flight. Knob: 0 OFF 1 ALIGN 2 NAV 3 ATT."""
     import xl_keys
     knob, ready = f'L:knob_irs_{side.lower()}', f'L:VTX_IRS_{side}_ALIGN_READY'
     parts = []
@@ -302,7 +309,8 @@ def k_irs(side):
     rdy = at(PLAIN, 116, 128, 12, 'READY', '#3CD070'); vis = _when(6, knob, 1)
     vis['Conditions']['1'] = dict(vis['Conditions']['0'], Address=ready, Value='1'); rdy['Manipulators'] = {'0': vis}
     parts.append(rdy)
-    return key(parts, [xl_keys.calc(f'({knob}) 1 < if{{ 1 (>{knob}) }} els{{ ({knob}) 1 == if{{ 2 (>{knob}) }} }}')])
+    return key(parts, [xl_keys.calc(f'(A:SIM ON GROUND, Bool) if{{ ({knob}) 1 + 4 % (>{knob}) }} '
+                                    f'els{{ ({knob}) 2 < if{{ ({knob}) 1 + (>{knob}) }} }}')])
 
 _COLOR = next(m for p in src.values() for kind in ('Keypad', 'Encoder') for a in p.get(kind, {}).values()
               for x in ((a.get('Settings') or {}).get('settingsStore') or {}).get('DisplayElements', {}).values()
@@ -373,9 +381,14 @@ def k_ats():
     a = K('AP+', '2,0'); ss = a['Settings']['settingsStore']; L = list(ss['DisplayElements'].values())
     L[1]['Manipulators']['0']['Conditions']['0'].update(Address=v, Comparison=4, Value='1')
     L[2]['Text'] = 'ATS'
-    off = at(PLAIN, 72, 16, 17, 'OFF', '#FFB000'); off['Manipulators'] = {'0': _when(6, v, 0)}
-    ss['DisplayElements'] = {str(i): x for i, x in enumerate(L + [off])}
-    c = xl_keys.calc(f'({v}, Bool) if{{ (>K:AUTO_THROTTLE_DISCONNECT) }} els{{ (>K:AUTO_THROTTLE_ARM) }}'); c['DeckCommandType'] = 0
+    arm = '(A:AUTOPILOT THROTTLE ARM, Bool)'               # armed on the ground before TO/GA; ATS_IS_ON once engaged
+    off = at(PLAIN, 72, 16, 17, 'OFF', '#FFB000')
+    off['Manipulators'] = {'0': _when(6, v, 0)}; off['Manipulators']['0']['Conditions']['1'] = dict(off['Manipulators']['0']['Conditions']['0'], Address=arm, Value='0')
+    armed = at(PLAIN, 72, 16, 17, 'ARM', '#F2F0E8')
+    armed['Manipulators'] = {'0': _when(6, v, 0)}; armed['Manipulators']['0']['Conditions']['1'] = dict(armed['Manipulators']['0']['Conditions']['0'], Address=arm, Value='1')
+    ss['DisplayElements'] = {str(i): x for i, x in enumerate(L + [off, armed])}
+    # ARM is a toggle in the sim: armed or engaged -> disconnect, otherwise arm
+    c = xl_keys.calc(f'({v}, Bool) {arm} or if{{ (>K:AUTO_THROTTLE_DISCONNECT) }} els{{ (>K:AUTO_THROTTLE_ARM) }}'); c['DeckCommandType'] = 0
     ss['ActionCommands']['KEY_DOWN'] = {'0': c}
     return a
 TAP = 6   # DeckCommandType of TOUCH_TAP (as on the SPD dial)

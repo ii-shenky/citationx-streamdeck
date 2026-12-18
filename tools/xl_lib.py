@@ -4,7 +4,7 @@ A profile script loads the + pages with load_pages(), describes the XL pages as 
 factories (one per key / dial) and calls build(). Row 0 of every page is the tab row: page
 tabs in columns 0-3, keys common to all pages, then page keys from column 7.
 """
-import copy, json, pathlib, re, uuid
+import copy, json, pathlib, re, shutil, uuid
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -130,6 +130,8 @@ def build(out_dir, device_uuid, minify, *, name, uid, tabs, common, layout, tab_
     layout: {page: {0: [factories from column 7] or {column: factory}, 1..3: [factory or None per column], 'dials': [...]}};
     tab_col: the column of the first tab (the tabs stay in the same place on every page)."""
     prof = pathlib.Path(out_dir) / f"{uid('profile').upper()}.sdProfile"
+    if prof.exists():
+        shutil.rmtree(prof)                                        # generated: rebuilt from scratch, no stale pages or images
     dump = (lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))) if minify else (lambda o: json.dumps(o, ensure_ascii=False, indent=2) + '\n')
     groups = [[(t[0], t[1])] + list(t[2] if len(t) > 2 else []) for t in tabs]          # per tab: its pages (name, subtitle)
     pages = [p for g in groups for p in g]                                             # each tab's pages together, in tab order

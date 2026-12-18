@@ -30,12 +30,27 @@ def _cond(e, addr, value):
             if c['Address'] == _VAR: c['Address'] = addr; c['Value'] = value; c['Comparison'] = 4
     return e
 
+def _either(e, states, value, any_):
+    """The element's condition on several addresses: any of them (up) or all of them (down) at `value`."""
+    for m in e.get('Manipulators', {}).values():
+        c0 = next(iter(m['Conditions'].values()))
+        m['Conditions'] = {str(i): dict(copy.deepcopy(c0), Address=s, Value=value, Comparison=4) for i, s in enumerate(states)}
+        m['AnyCondition'] = any_
+    return e
+
 def toggle(title, state, cmds, up=('ON', '1'), down=('OFF', '0'), mid=None, color='white'):
-    """up / down / mid: (label, value of `state` in that position)."""
+    """up / down / mid: (label, value of `state` in that position).
+    state: one address, or a tuple of addresses for a 2-position switch shown up while any of them is at the up value
+    (a sim variable that is always delivered and the aircraft's own input event, which can read 0 for a while)."""
     a = copy.deepcopy(_TOGGLE); T, U, D, IU, ID = elements(a)
     T['Text'] = title
-    U['Text'] = up[0]; _cond(U, state, up[1]); D['Text'] = down[0]; _cond(D, state, down[1])
-    _cond(IU, state, up[1]); _cond(ID, state, down[1])
+    U['Text'] = up[0]; D['Text'] = down[0]
+    if isinstance(state, tuple):
+        assert not mid
+        for e in (U, IU): _either(e, state, up[1], True)
+        for e in (D, ID): _either(e, state, down[1], False)
+    else:
+        _cond(U, state, up[1]); _cond(D, state, down[1]); _cond(IU, state, up[1]); _cond(ID, state, down[1])
     out = [T, U, D, IU, ID]
     if mid:
         M = _cond(copy.deepcopy(D), state, '__'); M['Text'] = mid[0]; M['Position'] = [M['Position'][0], 5]
@@ -75,6 +90,23 @@ def button(title, cmds, lit=None, text='ON', value=None, mappings=None, fs=19, l
         X = copy.deepcopy(X); X['Text'] = text; X['FontSize'] = fs; X['Manipulators'] = {}; X['Color'] = '#C7C7C7'
         out.append(X)
     set_elements(a, out); set_commands(a, cmds)
+    return a
+
+AMBER, RED = '#FFB000', '#FF3B30'
+_VIS = next(m for e in elements(_TOGGLE) for m in e.get('Manipulators', {}).values() if m['ManipulatorType'] == 6)
+
+def flash(a, conds, color=AMBER, interval=450, any_=False):
+    """Animation: the key's title blinks in `color` while the conditions hold (PilotsDeck FLASH manipulator, type 8).
+    conds: [(address, value[, comparison])]; a C:<code> address is calculator code giving 1 or 0."""
+    els = elements(a)
+    T = next(e for e in els if e['ElementType'] == 4)
+    F = copy.deepcopy(T); F['Color'] = color
+    m = copy.deepcopy(_VIS); c0 = next(iter(m['Conditions'].values()))
+    m.update(ManipulatorType=8, FlashInterval=interval, FlashDoNotHideOnStop=False, FlashResetOnInteraction=False, AnyCondition=any_)
+    m['Conditions'] = {str(i): dict(copy.deepcopy(c0), Address=c[0], Value=c[1], Comparison=c[2] if len(c) > 2 else 4)
+                       for i, c in enumerate(conds)}
+    F['Manipulators'] = {'0': m}
+    set_elements(a, els + [F])
     return a
 
 def label(text, sub=''):

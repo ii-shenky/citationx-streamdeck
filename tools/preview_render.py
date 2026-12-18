@@ -26,10 +26,14 @@ def cond(c):
     except (TypeError, KeyError): return None
 def holds(m, default):
     r = [cond(c) for c in m['Conditions'].values()]
-    if any(x is None for x in r) or not r: return default
-    return any(r) if m.get('AnyCondition') else all(r)
+    if not r: return default
+    if m.get('AnyCondition'):
+        return True if True in r else (default if None in r else False)
+    return False if False in r else (default if None in r else True)   # one known false condition decides an AND
 def ok(e):
-    return all(holds(m, True) for m in e.get('Manipulators', {}).values() if m['ManipulatorType'] == 6)
+    ms = e.get('Manipulators', {}).values()
+    return (all(holds(m, True) for m in ms if m['ManipulatorType'] == 6)
+            and all(holds(m, False) for m in ms if m['ManipulatorType'] == 8))   # flash: drawn only while its condition holds
 def color(e):
     col = e.get('Color', '#ffffff')
     for m in e.get('Manipulators', {}).values():

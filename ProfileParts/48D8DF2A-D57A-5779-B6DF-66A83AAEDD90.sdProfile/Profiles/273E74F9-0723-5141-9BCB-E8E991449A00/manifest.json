@@ -999,7 +999,7 @@
         "DIAL_UP": {},
         "KEY_DOWN": {
          "0": {
-          "Address": "0 (>L:switch_lights_recognition_anticollision) (L:switch_fuel_boost_lh) 1 == if{ 2 (>L:switch_fuel_boost_lh) } (L:switch_fuel_boost_rh) 1 == if{ 2 (>L:switch_fuel_boost_rh) } (L:switch_ignition_l) 1 == if{ 2 (>L:switch_ignition_l) } (L:switch_ignition_r) 1 == if{ 2 (>L:switch_ignition_r) } (L:switch_apu_bleed) 2 == if{ 1 (>L:switch_apu_bleed) }",
+          "Address": "(L:switch_lights_recognition_anticollision) 2 == if{ 1 (>L:switch_lights_recognition_anticollision) } (L:switch_fuel_boost_lh) 1 == if{ 2 (>L:switch_fuel_boost_lh) } (L:switch_fuel_boost_rh) 1 == if{ 2 (>L:switch_fuel_boost_rh) } (L:switch_ignition_l) 1 == if{ 2 (>L:switch_ignition_l) } (L:switch_ignition_r) 1 == if{ 2 (>L:switch_ignition_r) } (L:switch_apu_bleed) 2 == if{ 1 (>L:switch_apu_bleed) }",
           "AnyCondition": false,
           "CommandDelay": 25,
           "CommandType": 9,
@@ -1305,7 +1305,7 @@
            },
            "Conditions": {
             "0": {
-             "Address": "lua:citx:ClItem(111)",
+             "Address": "lua:citx:ClItem(151)",
              "Comparison": 4,
              "Name": "",
              "Value": "2"
@@ -1582,7 +1582,7 @@
            },
            "Conditions": {
             "0": {
-             "Address": "lua:citx:ClItem(111)",
+             "Address": "lua:citx:ClItem(152)",
              "Comparison": 4,
              "Name": "",
              "Value": "2"
@@ -1859,7 +1859,7 @@
            },
            "Conditions": {
             "0": {
-             "Address": "lua:citx:ClItem(111)",
+             "Address": "lua:citx:ClItem(153)",
              "Comparison": 4,
              "Name": "",
              "Value": "2"
@@ -2136,7 +2136,7 @@
            },
            "Conditions": {
             "0": {
-             "Address": "lua:citx:ClItem(111)",
+             "Address": "lua:citx:ClItem(154)",
              "Comparison": 4,
              "Name": "",
              "Value": "2"
@@ -2413,7 +2413,7 @@
            },
            "Conditions": {
             "0": {
-             "Address": "lua:citx:ClItem(111)",
+             "Address": "lua:citx:ClItem(155)",
              "Comparison": 4,
              "Name": "",
              "Value": "2"
@@ -2626,7 +2626,7 @@
            },
            "Conditions": {
             "0": {
-             "Address": "lua:citx:ClItem(111)",
+             "Address": "lua:citx:ClItem(156)",
              "Comparison": 4,
              "Name": "",
              "Value": "2"
