@@ -7,6 +7,8 @@ anti-ice, lights, ground equipment, and checklists that turn green from actual a
 
 ![Stream Deck + XL, FLIGHT page in the climb](docs/img/xl_flight.jpg)
 
+**Download:** [GitHub Releases](https://github.com/ii-shenky/citationx-streamdeck/releases/latest) · [flightsim.to](https://flightsim.to/addon/122075/flightfx-citation-x-stream-deck-xl-and-profiles-pilotsdeck)
+
 ## Section 1 — Required Equipment
 
 | Item | Status |
