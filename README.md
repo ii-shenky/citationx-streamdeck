@@ -184,7 +184,7 @@ Parts 1: FLIGHT, NAV/COM, SYSTEMS · Parts 2: CONFIG, GROUND, CDU · Parts 3: A-
 
 ## Credits
 - Profiles, script and artwork: **shiiden** (Iurii Boreev) — MIT License (see `LICENSE`)
-- PilotsDeck: **Fragtality**
+- [PilotsDeck](https://github.com/Fragtality/PilotsDeck): **[Fragtality](https://github.com/Fragtality)**
 - Built on ideas from the [Longitude profile by **aimoii**](https://flightsim.to/addon/89328/msfs-2024-cessna-citation-longitude-stream-deck-profile):
   the engine keys (N1 / ITT gauges), START / RUN, korry and single buttons, toggles, knobs and MASTER CAUTION / WARNING
   follow his designs; the artwork in this package is redrawn
