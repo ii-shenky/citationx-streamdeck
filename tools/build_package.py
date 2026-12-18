@@ -88,6 +88,8 @@ def main():
         for f in ('Install Fonts.cmd', 'Install-Fonts.ps1'):
             z.write(ROOT / 'release' / f, 'Extras/' + f)
         z.write(ROOT / 'README.md', 'Extras/README.md')
+        for f in sorted((ROOT / 'docs' / 'img').glob('*')):              # the README's pictures
+            z.write(f, 'Extras/docs/img/' + f.name)
         z.write(ROOT / 'LICENSE', 'Extras/LICENSE.txt')
     print(target)
     # the same content with the installer script (Install.cmd): fonts, artwork, script, profiles and mapping in one go
@@ -96,6 +98,8 @@ def main():
         for f in ('Install.cmd', 'Install.ps1'):
             z.write(ROOT / 'release' / f, f)
         z.write(ROOT / 'README.md', 'README.md'); z.write(ROOT / 'LICENSE', 'LICENSE.txt')
+        for f in sorted((ROOT / 'docs' / 'img').glob('*')):
+            z.write(f, 'docs/img/' + f.name)
         for f in sorted((ROOT / 'Fonts').iterdir()):
             z.write(f, 'Fonts/' + f.name)
         for f in sorted((ROOT / 'PilotsDeck').rglob('*')):

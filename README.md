@@ -5,6 +5,8 @@ the **FlightFX Cessna Citation X V2**, **MSFS 2024**: Stream Deck **+ XL** (5 ta
 (menu-driven, 11 pages). Autopilot panel laid out as in the cockpit, radios, CDU, weather radar, electrical, engine start,
 anti-ice, lights, ground equipment, and checklists that turn green from actual aircraft state.
 
+![Stream Deck + XL, FLIGHT page in the climb](docs/img/xl_flight.jpg)
+
 ## Section 1 — Required Equipment
 
 | Item | Status |
@@ -57,49 +59,104 @@ replaced and the mapping is retained.
 
 ## Section 3 — Panel Description: Stream Deck + XL
 
-**Top row:** ATC / INFO (PARK BRK on CONFIG and GROUND) · page tabs **FLIGHT, NAV/COM, SYSTEMS, CONFIG, CDU** (active tab
-amber) · MASTER CAUTION · MASTER WARNING · PAUSE (FSUIPC7). A `»` on a tab indicates a second page: press the active tab
-again (CONFIG → GROUND, CDU → A-Z).
+Pictures are live captures of the Stream Deck app with the sim running.
 
-- **FLIGHT** — autopilot panel as in the cockpit: ATS, HDG ALT FLC, AP, FD / NAV VNAV C/O, YD / APP BANK VS, BC.
-  CDI NAV and FMS (cockpit buttons), NAV1 IDENT (station identifier), BRG 1 / BRG 2 selectors, RA/BARO, HOLD TIMER;
-  ROUTE, AIR, WEIGHT, CABIN, DESCENT 3:1.
-  Dials: **VS** — push SYNC to actual V/S, tap V/S 0; grey figures are actual V/S and time to ALT SEL ·
-  **SPD** — push FMS/MAN, tap SPD/MACH · **HDG** · **ALT** · **CRS1** · **BARO**.
-- **NAV/COM** — BRG 1, CDI NAV / FMS, BRG 2, IRS L / R (OFF → ALIGN → NAV; READY when aligned), NAV1 IDENT, HOLD TIMER;
-  MIC, COM2 RX / SWAP, NAV KNOB / SWAP, XPDR MODE, VFR 7000, IDENT, MFD WX.
-  Dials: COM1 · COM2 · NAV · XPDR · WX RADAR (push WX/SBY) · WX TILT (push AUTO).
-- **SYSTEMS** — left engine left, right engine right: AVIONICS, GEN, BATT, LOAD SHED, STBY PWR, EXT PWR / BOOST, IGN,
-  START / RUN, **ENG START** checklist (BEACON, BOOST, IGN, APU BLEED, BUS > 21 V, BLEED > 10 PSI) / APU GEN, APU BLEED,
-  N1 / ITT, AUX PUMP, ANTISKID, PAC BLEED. Strip: APU, fuel and engine table, XFEED, cabin altitude.
-- **CONFIG** — twelve checklists in flight sequence, T/O CONFIG, anti-ice, lights, SEAT BELT, EMER LT;
-  dials FLAPS · TRIM · MINIMUMS · SIM RATE.
-  **GROUND** — main and baggage doors, GPU, chocks, pitot / engine / instrument covers, yoke hide, fuel, weight, air data.
-- **CDU** — as the cockpit CDU: L1–L4 left edge, R1–R4 right edge, digits, `.` `/` DEL CLR, PERF NAV PREV NEXT FPL PROG
-  DIR; dials COM1 · COM2 · NAV · XPDR · MFD RANGE L · R. **A-Z** — letters, `–`, SP, CLR.
+**Top row, every page**
+
+| Key | Function |
+|---|---|
+| ATC / INFO | ATC altitude, QNH and flight data at a glance · PARK BRK on CONFIG and GROUND |
+| FLIGHT · NAV/COM · SYSTEMS · CONFIG · CDU | Page tabs, active tab amber. `»` = second page: press the active tab again (CONFIG → GROUND, CDU → A-Z) |
+| MASTER CAUTION · MASTER WARNING | As in the cockpit, press to reset |
+| PAUSE | Sim pause (FSUIPC7) |
+
+### 3.1 FLIGHT
+
+Picture at the top. Autopilot panel laid out as in the cockpit, with CDI, BRG selectors and RA/BARO on the right.
+
+| Dial | Turn | Push | Tap strip |
+|---|---|---|---|
+| VS | V/S | SYNC to actual V/S | V/S 0 |
+| SPD | speed | FMS / MAN | SPD / MACH |
+| HDG | heading | SYNC | — |
+| ALT | altitude | 100 / 1000 ft step | — |
+| CRS1 | course | SYNC | — |
+| BARO | baro | STD | transition altitude (TA) for the checklists |
+
+Grey figures under VS: actual V/S and time to ALT SEL.
+
+### 3.2 NAV/COM
+
+![NAV/COM](docs/img/xl_navcom.jpg)
+
+| Dial | Turn | Push | Tap strip |
+|---|---|---|---|
+| COM1 · COM2 · NAV | frequency | MHz / kHz | SWAP |
+| XPDR | code | next digit | mode |
+| WX RADAR | mode | WX / SBY | — |
+| WX TILT | tilt | AUTO | — |
+
+IRS L / R: OFF → ALIGN → NAV (→ ATT on the ground), READY when aligned.
+
+### 3.3 SYSTEMS
+
+![SYSTEMS](docs/img/xl_systems.jpg)
+
+Left engine on the left, right engine on the right: electrical row, start row, APU and gauges row.
+**ENG START** (right) is the start checklist: BEACON, BOOST, IGN, APU BLEED, BUS > 21 V, BLEED > 10 PSI.
+Strip: APU, fuel and engine table, XFEED, cabin altitude.
+
+### 3.4 CONFIG and GROUND
+
+![CONFIG](docs/img/xl_config.jpg)
+
+Twelve checklists in flight sequence (row 2 and the start of row 3), T/O CONFIG, anti-ice (rest of row 3), lights (row 4).
+
+| Dial | Turn | Push | Tap strip |
+|---|---|---|---|
+| FLAPS | flaps or speed brake | switch flaps ↔ speed brake | — |
+| TRIM | trim | pitch / aileron / rudder | aileron and rudder trim 0 |
+| MINIMUMS | minimums | RA / BARO | — |
+| SIM RATE | rate | pause | — |
+
+![GROUND](docs/img/xl_ground.jpg)
+
+Doors, GPU, chocks, pitot / engine / instrument covers, yoke hide, fuel, weight, air data.
+
+### 3.5 CDU and A-Z
+
+<img src="docs/img/xl_cdu.jpg" width="49%" alt="CDU"> <img src="docs/img/xl_a-z.jpg" width="49%" alt="A-Z">
+
+As the cockpit CDU: line select keys L1–L4 and R1–R4 at the edges, keypad, PERF NAV PREV NEXT FPL PROG DIR.
+Dials as on NAV/COM, plus MFD RANGE L · R.
 
 ## Section 4 — Panel Description: Stream Deck +
 
 Last flight-tested October 2026; not actively maintained since. Keys and dials function as on the + XL.
 
-**Navigation.** Page 1 is the **MENU**: AUTOPILOT, NAV/PFD, RADIO, INFO, LIGHTS, FLAPS/ICE, START, CHECKLISTS.
-Swipe order: MENU, AP, AP+, INFO, NAV/PFD, RADIO, LIGHTS, FLAPS/ICE, ELEC, ENG, CHECK. MENU page dials are the
-autopilot dials (VS · SPD · HDG · ALT). The bottom-right **MENU** key returns to the menu on every page except AP,
-CHECK and ENG, each one swipe away from it. The strip shows the adjacent pages in its top corners (`« PREV`, `NEXT »`).
+| Page | Contents |
+|---|---|
+| MENU | Page 1: AUTOPILOT, NAV/PFD, RADIO, INFO, LIGHTS, FLAPS/ICE, START, CHECKLISTS · dials VS · SPD · HDG · ALT |
+| AP · AP+ | Autopilot panel |
+| INFO · NAV/PFD · RADIO | Flight data, navigation, radios |
+| LIGHTS · FLAPS/ICE · ELEC · ENG | Systems |
+| CHECK | Checklists |
+
+Swipe through the pages in this order. The bottom-right **MENU** key returns to the menu (AP, CHECK and ENG are one
+swipe away from it). The strip shows the adjacent pages in its top corners (`« PREV`, `NEXT »`).
 
 ## Section 5 — Custom Pages (Parts Library)
 
-Every key and dial is self-contained: copy it into any other profile (Stream Deck: right-click → **Copy**, then
-**Paste** on the target) and it keeps working, provided the artwork and the script are installed. Page tabs are the only
-exception — they belong to their own profile.
-```
-STREAM DECK + XL .... copy directly from Citation X XL into your own profile
-STREAM DECK + ....... the XL profile is not shown on a +: install the PARTS LIBRARY
-```
-**Citation X + Parts 1–3** (Stream Deck +) hold every key and dial of the XL profile, 8 keys and 4 dials per page,
-duplicates removed — Parts 1: FLIGHT, NAV/COM, SYSTEMS · Parts 2: CONFIG, GROUND, CDU · Parts 3: A-Z.
-Browse the pages in the Stream Deck app and copy what you need into *Citation X +* or your own profile.
-The installer offers the library when it finds a Stream Deck +; the `.ppp` contains it as three more profiles.
+Every key and dial works on its own: copy it into any profile (right-click → **Copy**, then **Paste**). Page tabs are
+the only exception.
+
+| Deck | How |
+|---|---|
+| Stream Deck + XL | Copy straight from *Citation X XL* |
+| Stream Deck + | The XL profile does not show on a +: use **Citation X + Parts 1–3** |
+
+Parts 1: FLIGHT, NAV/COM, SYSTEMS · Parts 2: CONFIG, GROUND, CDU · Parts 3: A-Z — every XL key and dial,
+8 keys and 4 dials per page. The installer offers the library when it finds a Stream Deck +; the `.ppp` contains it.
 
 ## Section 6 — Annunciations and Conventions
 
